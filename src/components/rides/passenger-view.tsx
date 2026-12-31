@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { ridePixKeysQuery } from "@/lib/drivers";
+import { reverseGeocode } from "@/lib/geocode.functions";
+import { coordinatesText, currentPosition, locationErrorMessage } from "@/lib/location";
 import { errorMessage, isActive, myRidesQuery } from "@/lib/rides";
 import { RideCard } from "./ride-card";
 
@@ -31,6 +34,25 @@ export function PassengerView({ userId }: { userId: string }) {
       return refresh();
     },
     onError: (error) => toast.error(errorMessage(error)),
+  });
+
+  const findAddress = useServerFn(reverseGeocode);
+  const locate = useMutation({
+    mutationFn: async () => {
+      const position = await currentPosition();
+      try {
+        const { address } = await findAddress({ data: position });
+        return { ...position, address };
+      } catch {
+        // The GPS position is still useful without a street name.
+        return { ...position, address: null };
+      }
+    },
+    onSuccess: ({ lat, lng, address }) => {
+      setOrigin(address ?? coordinatesText(lat, lng));
+      if (!address) toast.info("Usamos as coordenadas do GPS. Confira ou complete o endereço.");
+    },
+    onError: (error) => toast.error(locationErrorMessage(error)),
   });
 
   const cancel = useMutation({
@@ -91,6 +113,15 @@ export function PassengerView({ userId }: { userId: string }) {
           ) : (
             <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-5">
               <div className="space-y-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => locate.mutate()}
+                  disabled={locate.isPending}
+                >
+                  {locate.isPending ? "Buscando sua localização..." : "📍 Usar meu local atual"}
+                </Button>
                 <Label htmlFor="origin">Local de partida</Label>
                 <Input
                   id="origin"
