@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { ridePixKeysQuery } from "@/lib/drivers";
-import { reverseGeocode } from "@/lib/geocode.functions";
 import { coordinatesText, currentPosition, locationErrorMessage } from "@/lib/location";
 import { errorMessage, isActive, myRidesQuery } from "@/lib/rides";
 import { RideCard } from "./ride-card";
@@ -36,21 +34,12 @@ export function PassengerView({ userId }: { userId: string }) {
     onError: (error) => toast.error(errorMessage(error)),
   });
 
-  const findAddress = useServerFn(reverseGeocode);
+  // GPS only: the pickup field gets the coordinates, with no street name lookup.
   const locate = useMutation({
-    mutationFn: async () => {
-      const position = await currentPosition();
-      try {
-        const { address } = await findAddress({ data: position });
-        return { ...position, address };
-      } catch {
-        // The GPS position is still useful without a street name.
-        return { ...position, address: null };
-      }
-    },
-    onSuccess: ({ lat, lng, address }) => {
-      setOrigin(address ?? coordinatesText(lat, lng));
-      if (!address) toast.info("Usamos as coordenadas do GPS. Confira ou complete o endereço.");
+    mutationFn: currentPosition,
+    onSuccess: ({ lat, lng }) => {
+      setOrigin(coordinatesText(lat, lng));
+      toast.success("Local de partida preenchido pelo GPS.");
     },
     onError: (error) => toast.error(locationErrorMessage(error)),
   });
