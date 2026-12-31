@@ -31,5 +31,5 @@ use the editor.
 
 ## Project rules
 
-- Signed-in pages live under `src/routes/_authenticated/` (client-rendered, `ssr: false`) and read data with the browser Supabase client; why: the session is stored in the browser, so SSR cannot see it.
+- Signed-in pages live under `src/routes/_authenticated/` (gate in `route.tsx`, client-rendered, `ssr: false`) and read data with the browser Supabase client; why: the session is stored in the browser, so SSR cannot see it.
 - All ride and role writes go through `SECURITY DEFINER` database functions (`request_ride`, `accept_ride`, ...); tables grant only `SELECT`; why: status transitions and role checks must be enforced server-side.
