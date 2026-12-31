@@ -39,16 +39,19 @@ export const meQuery = (userId: string) =>
   queryOptions({
     queryKey: ["me", userId],
     queryFn: async () => {
-      const [profile, role] = await Promise.all([
+      const [profile, role, driver] = await Promise.all([
         supabase.from("profiles").select("full_name, phone").eq("id", userId).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", userId).limit(1).maybeSingle(),
+        supabase.from("drivers").select("id").eq("id", userId).maybeSingle(),
       ]);
       if (profile.error) throw profile.error;
       if (role.error) throw role.error;
+      if (driver.error) throw driver.error;
       return {
         fullName: profile.data?.full_name ?? "",
         phone: profile.data?.phone ?? "",
         role: role.data?.role ?? null,
+        driverRegistered: driver.data !== null,
       };
     },
   });

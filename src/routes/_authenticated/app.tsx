@@ -24,6 +24,19 @@ function AppPage() {
   const { data: me } = useSuspenseQuery(meQuery(userId));
 
   if (!me.role) return <OnboardingForm userId={userId} initialName={me.fullName || metaName} />;
-  if (me.role === "motorista") return <DriverView userId={userId} />;
+  if (me.role === "motorista") {
+    // Driver accounts need their vehicle details on file before taking rides.
+    if (!me.driverRegistered) {
+      return (
+        <OnboardingForm
+          userId={userId}
+          initialName={me.fullName || metaName}
+          initialPhone={me.phone}
+          driverOnly
+        />
+      );
+    }
+    return <DriverView userId={userId} />;
+  }
   return <PassengerView userId={userId} />;
 }

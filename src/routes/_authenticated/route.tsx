@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -48,6 +48,22 @@ function AuthenticatedLayout() {
             </Button>
           </div>
         </div>
+        <nav aria-label="Principal" className="mx-auto flex max-w-2xl gap-1 px-4 pb-2 text-sm font-medium">
+          <Link
+            to="/app"
+            className="rounded-full px-3 py-1.5 text-muted-foreground hover:bg-accent/60"
+            activeProps={{ className: "bg-accent text-accent-foreground" }}
+          >
+            Corridas
+          </Link>
+          <Link
+            to="/motoristas"
+            className="rounded-full px-3 py-1.5 text-muted-foreground hover:bg-accent/60"
+            activeProps={{ className: "bg-accent text-accent-foreground" }}
+          >
+            Motoristas
+          </Link>
+        </nav>
       </header>
       <main className="mx-auto max-w-2xl px-4 py-8">
         <Outlet />

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Car, MapPin, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { DRIVER_INTENT_KEY } from "@/components/rides/onboarding-form";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
 
@@ -57,12 +58,32 @@ function Index() {
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">{DESCRIPTION}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link to="/auth" search={{ modo: "criar" }}>
+              <Link
+                to="/auth"
+                search={{ modo: "criar" }}
+                onClick={() => {
+                  try {
+                    window.localStorage.removeItem(DRIVER_INTENT_KEY);
+                  } catch {
+                    // Nothing to clear.
+                  }
+                }}
+              >
                 Quero pedir corridas
               </Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
-              <Link to="/auth" search={{ modo: "criar" }}>
+              <Link
+                to="/auth"
+                search={{ modo: "criar" }}
+                onClick={() => {
+                  try {
+                    window.localStorage.setItem(DRIVER_INTENT_KEY, "1");
+                  } catch {
+                    // Without storage the person picks "Sou motorista" by hand.
+                  }
+                }}
+              >
                 Quero dirigir
               </Link>
             </Button>

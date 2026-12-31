@@ -7,11 +7,14 @@ import { STATUS_LABEL, type Ride } from "@/lib/rides";
 export function RideCard({
   ride,
   person,
+  pixKey,
   children,
   highlight = false,
 }: {
   ride: Ride;
   person?: string;
+  /** The driver's Pix key, shown to the passenger of this ride. */
+  pixKey?: string;
   children?: ReactNode;
   highlight?: boolean;
 }) {
@@ -51,6 +54,20 @@ export function RideCard({
         {person ? `${person} · ` : ""}
         {format(new Date(ride.created_at), "dd/MM 'às' HH:mm", { locale: ptBR })}
       </p>
+      {pixKey ? (
+        <p
+          className={
+            highlight
+              ? "mt-3 rounded-xl bg-primary-foreground/10 px-3 py-2 text-sm break-words"
+              : "mt-3 rounded-xl bg-muted px-3 py-2 text-sm break-words"
+          }
+        >
+          <span className={highlight ? "opacity-80" : "text-muted-foreground"}>
+            Chave Pix do motorista:{" "}
+          </span>
+          <span className="font-semibold select-all">{pixKey}</span>
+        </p>
+      ) : null}
       {children ? <div className="mt-4 flex flex-wrap gap-2">{children}</div> : null}
     </article>
   );

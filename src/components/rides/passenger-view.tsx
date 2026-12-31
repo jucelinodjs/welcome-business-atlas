@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { ridePixKeysQuery } from "@/lib/drivers";
 import { errorMessage, isActive, myRidesQuery } from "@/lib/rides";
 import { RideCard } from "./ride-card";
 
@@ -44,6 +45,17 @@ export function PassengerView({ userId }: { userId: string }) {
   const list = rides.data ?? [];
   const active = list.find((ride) => isActive(ride.status));
   const history = list.filter((ride) => !isActive(ride.status));
+  // Pix keys of drivers who accepted this passenger's rides (not shown for cancelled ones).
+  const driverIds = [
+    ...new Set(
+      list.flatMap((ride) => (ride.driver_id && ride.status !== "cancelada" ? [ride.driver_id] : [])),
+    ),
+  ].sort();
+  const pixKeys = useQuery(ridePixKeysQuery(driverIds)).data ?? {};
+  const pixFor = (ride: (typeof list)[number]) => {
+    const key = ride.driver_id && ride.status !== "cancelada" ? pixKeys[ride.driver_id] : undefined;
+    return key ? { pixKey: key } : {};
+  };
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -64,6 +76,7 @@ export function PassengerView({ userId }: { userId: string }) {
               ride={active}
               highlight
               {...(active.driver_name ? { person: `Motorista: ${active.driver_name}` } : {})}
+              {...pixFor(active)}
             >
               {active.status !== "em_andamento" ? (
                 <Button
@@ -122,6 +135,7 @@ export function PassengerView({ userId }: { userId: string }) {
                 key={ride.id}
                 ride={ride}
                 {...(ride.driver_name ? { person: `Motorista: ${ride.driver_name}` } : {})}
+                {...pixFor(ride)}
               />
             ))
           )}

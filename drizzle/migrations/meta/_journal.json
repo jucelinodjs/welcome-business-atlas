@@ -8,6 +8,20 @@
       "when": 1798727572998,
       "tag": "0000_create_profiles_roles_rides",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798751057871,
+      "tag": "0001_create_drivers",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798751191809,
+      "tag": "0002_passenger_reads_ride_driver_pix",
+      "breakpoints": true
     }
   ]
 }

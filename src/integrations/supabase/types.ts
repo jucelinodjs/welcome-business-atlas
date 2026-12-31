@@ -14,6 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      driver_payment_info: {
+        Row: {
+          driver_id: string
+          pix_key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          driver_id: string
+          pix_key: string
+          updated_at?: string
+        }
+        Update: {
+          driver_id?: string
+          pix_key?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_payment_info_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: true
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drivers: {
+        Row: {
+          car_color: string
+          car_model: string
+          car_photo_path: string
+          created_at: string
+          full_name: string
+          id: string
+          photo_path: string
+          plate: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          car_color: string
+          car_model: string
+          car_photo_path: string
+          created_at?: string
+          full_name: string
+          id: string
+          photo_path: string
+          plate: string
+          updated_at?: string
+        }
+        Update: {
+          car_color?: string
+          car_model?: string
+          car_photo_path?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          photo_path?: string
+          plate?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drivers_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -129,6 +201,19 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      register_driver: {
+        Args: {
+          _car_color: string
+          _car_model: string
+          _car_photo_path: string
+          _full_name: string
+          _phone: string
+          _photo_path: string
+          _pix_key: string
+          _plate: string
+        }
+        Returns: undefined
       }
       request_ride: {
         Args: { _destination: string; _origin: string }
