@@ -22,6 +22,13 @@
       "when": 1798751191809,
       "tag": "0002_passenger_reads_ride_driver_pix",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798751429136,
+      "tag": "0003_restrict_driver_reads_to_registered_members",
+      "breakpoints": true
     }
   ]
 }
