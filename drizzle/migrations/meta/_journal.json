@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798727572998,
+      "tag": "0000_create_profiles_roles_rides",
+      "breakpoints": true
+    }
+  ]
+}
