@@ -6,7 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { ridePixKeysQuery } from "@/lib/drivers";
-import { coordinatesText, currentPosition, locationErrorMessage } from "@/lib/location";
+import {
+  addressFromCoordinates,
+  coordinatesText,
+  currentPosition,
+  locationErrorMessage,
+} from "@/lib/location";
 import { errorMessage, isActive, myRidesQuery } from "@/lib/rides";
 import { RideCard } from "./ride-card";
 
@@ -34,12 +39,15 @@ export function PassengerView({ userId }: { userId: string }) {
     onError: (error) => toast.error(errorMessage(error)),
   });
 
-  // GPS only: the pickup field gets the coordinates, with no street name lookup.
+  // GPS position, then the street address from OpenStreetMap; coordinates if that lookup fails.
   const locate = useMutation({
-    mutationFn: currentPosition,
-    onSuccess: ({ lat, lng }) => {
-      setOrigin(coordinatesText(lat, lng));
-      toast.success("Local de partida preenchido pelo GPS.");
+    mutationFn: async () => {
+      const { lat, lng } = await currentPosition();
+      return { lat, lng, address: await addressFromCoordinates(lat, lng) };
+    },
+    onSuccess: ({ lat, lng, address }) => {
+      setOrigin(address ?? coordinatesText(lat, lng));
+      if (!address) toast.info("Não achamos o nome da rua. Confira ou complete o endereço.");
     },
     onError: (error) => toast.error(locationErrorMessage(error)),
   });
@@ -109,7 +117,7 @@ export function PassengerView({ userId }: { userId: string }) {
                   onClick={() => locate.mutate()}
                   disabled={locate.isPending}
                 >
-                  {locate.isPending ? "Buscando sua localização..." : "📍 Usar meu local atual"}
+                  {locate.isPending ? "Buscando seu local..." : "📍 Usar meu local atual"}
                 </Button>
                 <Label htmlFor="origin">Local de partida</Label>
                 <Input
