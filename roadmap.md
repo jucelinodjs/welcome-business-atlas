@@ -5,4 +5,5 @@
 - [x] Cadastro de motorista (fotos, placa, carro, Pix) e lista de motoristas
 - [x] Chave Pix do motorista aparece para o passageiro da corrida aceita
 - [x] Botão "Usar meu local atual": GPS + endereço pelo OpenStreetMap (Nominatim)
-- [ ] Aguardando o dono: preço das corridas, mapa/localização, e se motorista e passageiro devem ver o telefone um do outro
+- [x] Corrida guarda o preço informado pelo passageiro (aguardando o dono confirmar a regra de preço)
+- [ ] Aguardando o dono: mapa, e se motorista e passageiro devem ver o telefone um do outro

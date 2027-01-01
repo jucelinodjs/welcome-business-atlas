@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
+import { formatPrice } from "@/lib/price";
 import { STATUS_LABEL, type Ride } from "@/lib/rides";
 
 export function RideCard({
@@ -51,6 +52,9 @@ export function RideCard({
         </Badge>
       </div>
       <p className={highlight ? "mt-3 text-xs opacity-80" : "mt-3 text-xs text-muted-foreground"}>
+        {ride.price_cents != null ? (
+          <span className="font-semibold">{formatPrice(ride.price_cents)} · </span>
+        ) : null}
         {person ? `${person} · ` : ""}
         {format(new Date(ride.created_at), "dd/MM 'às' HH:mm", { locale: ptBR })}
       </p>

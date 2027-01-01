@@ -124,6 +124,7 @@ export type Database = {
           origin: string
           passenger_id: string
           passenger_name: string
+          price_cents: number | null
           started_at: string | null
           status: Database["public"]["Enums"]["ride_status"]
         }
@@ -140,6 +141,7 @@ export type Database = {
           origin: string
           passenger_id: string
           passenger_name?: string
+          price_cents?: number | null
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
         }
@@ -155,6 +157,7 @@ export type Database = {
           origin?: string
           passenger_id?: string
           passenger_name?: string
+          price_cents?: number | null
           started_at?: string | null
           status?: Database["public"]["Enums"]["ride_status"]
         }
@@ -215,10 +218,16 @@ export type Database = {
         }
         Returns: undefined
       }
-      request_ride: {
-        Args: { _destination: string; _origin: string }
-        Returns: string
-      }
+      request_ride:
+        | { Args: { _destination: string; _origin: string }; Returns: string }
+        | {
+            Args: {
+              _destination: string
+              _origin: string
+              _price_cents: number
+            }
+            Returns: string
+          }
       start_ride: { Args: { _ride_id: string }; Returns: undefined }
     }
     Enums: {

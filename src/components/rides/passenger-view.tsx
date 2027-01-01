@@ -12,6 +12,7 @@ import {
   currentPosition,
   locationErrorMessage,
 } from "@/lib/location";
+import { parsePriceCents } from "@/lib/price";
 import { errorMessage, isActive, myRidesQuery } from "@/lib/rides";
 import { RideCard } from "./ride-card";
 
@@ -20,19 +21,22 @@ export function PassengerView({ userId }: { userId: string }) {
   const rides = useQuery(myRidesQuery(userId, "passageiro"));
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
+  const [price, setPrice] = useState("");
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["rides"] });
 
   const request = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (priceCents: number) => {
       const { error } = await supabase.rpc("request_ride", {
         _origin: origin,
         _destination: destination,
+        _price_cents: priceCents,
       });
       if (error) throw error;
     },
     onSuccess: () => {
       setOrigin("");
       setDestination("");
+      setPrice("");
       toast.success("Corrida pedida! Procurando motorista.");
       return refresh();
     },
@@ -78,7 +82,12 @@ export function PassengerView({ userId }: { userId: string }) {
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    request.mutate();
+    const priceCents = parsePriceCents(price);
+    if (priceCents === null) {
+      toast.error("Informe um valor entre R$ 1,00 e R$ 10.000,00.");
+      return;
+    }
+    request.mutate(priceCents);
   }
 
   return (
@@ -140,6 +149,18 @@ export function PassengerView({ userId }: { userId: string }) {
                   minLength={3}
                   maxLength={200}
                   placeholder="Para onde você vai?"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="price">Valor da corrida (R$)</Label>
+                <Input
+                  id="price"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  required
+                  inputMode="decimal"
+                  maxLength={12}
+                  placeholder="Ex.: 15,00"
                 />
               </div>
               <Button type="submit" size="lg" className="w-full" disabled={request.isPending}>

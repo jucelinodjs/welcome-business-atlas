@@ -6,7 +6,7 @@ export type AppRole = Database["public"]["Enums"]["app_role"];
 export type RideStatus = Database["public"]["Enums"]["ride_status"];
 
 const RIDE_COLUMNS =
-  "id, passenger_id, passenger_name, driver_id, driver_name, origin, destination, status, created_at, finished_at";
+  "id, passenger_id, passenger_name, driver_id, driver_name, origin, destination, status, price_cents, created_at, finished_at";
 
 export interface Ride {
   id: string;
@@ -17,6 +17,8 @@ export interface Ride {
   origin: string;
   destination: string;
   status: RideStatus;
+  /** Price offered by the passenger, in centavos; null on rides from before prices existed. */
+  price_cents: number | null;
   created_at: string;
   finished_at: string | null;
 }
